@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f2f4ec">
+  <meta name="description" content="Aprenda a fazer e conferir um Pix em um banco fictício.">
+  <title>Pix de treino — Banco Ensaio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --canvas: #f2f4ec;
+      --paper: #fff;
+      --ink: #192e27;
+      --muted: #4d6158;
+      --rule: #d8e0d7;
+      --control: #788f83;
+      --action: #254f40;
+      --action-hover: #173a2e;
+      --lime: #def2a1;
+      --mint: #eaf3e7;
+      --error: #962d29;
+      --error-bg: #fff4ef;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--canvas);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, p, dl, dd { margin: 0; }
+    [hidden] { display: none !important; }
+    svg { flex-shrink: 0; }
+    button, input { font: inherit; }
+    button, summary, .contact { cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--action); outline-offset: 4px; }
+    [tabindex="-1"]:focus { outline: none; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .wrap { width: min(66rem, calc(100% - 3rem)); margin-inline: auto; }
+    .top { border-bottom: 1px solid var(--rule); }
+    .top-row {
+      min-height: 4.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem 1rem;
+      padding-block: .625rem;
+    }
+    .brand { display: inline-flex; align-items: center; gap: .625rem; font-size: 1.125rem; font-weight: 750; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: .375rem;
+      padding: .25rem .625rem;
+      border: 1px solid var(--control);
+      border-radius: 999px;
+      color: var(--action);
+      font-size: .875rem;
+      font-weight: 650;
+    }
+    .badge span { width: .5rem; height: .5rem; border-radius: 50%; background: var(--action); }
+    main { padding-block: 2.75rem 2rem; }
+    h1 { font-size: clamp(2.5rem, 5.5vw, 4.25rem); line-height: 1; letter-spacing: -.06em; }
+    .intro p { margin-top: .625rem; color: var(--muted); font-size: 1.0625rem; }
+    .desk {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 21rem);
+      grid-template-areas: "bank practice";
+      align-items: start;
+      gap: 1.25rem;
+      margin-top: 1.75rem;
+    }
+    .practice { grid-area: practice; }
+    .exercise {
+      position: relative;
+      overflow: hidden;
+      padding: 1.5rem;
+      border-radius: 1.125rem 1.125rem .375rem .375rem;
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .motif { position: absolute; inset: -.5rem -.5rem auto auto; width: 9rem; height: 6rem; }
+    .exercise > :not(svg) { position: relative; }
+    .exercise h2 { color: var(--lime); font-size: .9375rem; font-weight: 680; }
+    .exercise-person { display: block; margin-top: 1rem; font-size: 1.25rem; font-weight: 700; }
+    .exercise-value {
+      display: block;
+      font-size: clamp(2.25rem, 3.8vw, 3.375rem);
+      font-weight: 750;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.12;
+      letter-spacing: -.05em;
+    }
+    .exercise-words { margin-top: .375rem; color: var(--lime); }
+    .exercise-key { margin-top: 1rem; padding-top: .75rem; border-top: 1px solid #587066; overflow-wrap: anywhere; }
+    .exercise-key span { display: block; color: #d3e5da; font-size: .875rem; }
+    .balance {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: .125rem .75rem;
+      margin-top: .25rem;
+      padding: .875rem 1.25rem;
+      border: 1px solid var(--rule);
+      border-radius: .375rem .375rem 1rem 1rem;
+      background: var(--paper);
+      color: var(--muted);
+    }
+    .balance strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+    .bank {
+      grid-area: bank;
+      min-width: 0;
+      border: 1px solid var(--rule);
+      border-radius: 1.125rem;
+      background: var(--paper);
+      box-shadow: 0 2px 0 #1a31270e;
+    }
+    .progress {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: .5rem;
+      margin: 0;
+      padding: 1rem 1.5rem;
+      border-bottom: 1px solid var(--rule);
+      list-style: none;
+    }
+    .progress li { display: flex; align-items: center; gap: .5rem; color: var(--muted); font-size: .875rem; }
+    .progress li span {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 1.625rem;
+      height: 1.625rem;
+      border: 1px solid var(--control);
+      border-radius: 50%;
+      font-size: .8125rem;
+      font-weight: 700;
+    }
+    .progress [aria-current="step"] { color: var(--ink); font-weight: 750; }
+    .progress [aria-current="step"] span { background: var(--lime); border-color: var(--action); }
+    .screen { padding: clamp(1rem, 3.3vw, 2rem); }
+    .screen h2 { font-size: clamp(1.5rem, 3.2vw, 2.125rem); line-height: 1.16; letter-spacing: -.04em; }
+    .lead { margin-top: .5rem; margin-bottom: 1.125rem; color: var(--muted); }
+    fieldset { display: grid; gap: .5rem; border: 0; padding: 0; margin: 0; min-width: 0; }
+    .contact {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: .75rem;
+      align-items: center;
+      min-height: 3.5rem;
+      padding: .5rem .875rem;
+      border: 1px solid var(--control);
+      border-radius: .625rem;
+    }
+    .contact:hover, .contact:has(:checked) { background: var(--mint); border-color: var(--action); }
+    .contact:has(:focus-visible) { outline: 3px solid var(--action); outline-offset: 2px; }
+    .contact > input { width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--action); }
+    .contact:has(:focus-visible) > input { outline: none; }
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 2.125rem;
+      height: 2.125rem;
+      border-radius: 50%;
+      background: var(--mint);
+      color: var(--action);
+      font-weight: 720;
+      font-size: .8125rem;
+    }
+    .contact:has(:checked) .avatar { background: #d6e6d3; }
+    .contact strong, .contact small { display: block; overflow-wrap: anywhere; }
+    .contact small { color: var(--muted); font-size: .875rem; }
+    .key-panel { margin-top: .5rem; }
+    .key-panel summary { min-height: 2.75rem; padding: .625rem .125rem; color: var(--action); font-weight: 680; }
+    .key-form { margin: .25rem 0 .75rem; }
+    .key-form .button { margin-top: .5rem; }
+    .label { display: block; margin-bottom: .375rem; font-weight: 700; }
+    .field {
+      width: 100%;
+      min-width: 0;
+      min-height: 3rem;
+      border: 1px solid var(--control);
+      border-radius: .625rem;
+      padding: .625rem .75rem;
+      background: var(--paper);
+      color: var(--ink);
+    }
+    .money-field {
+      display: flex;
+      gap: .625rem;
+      align-items: baseline;
+      padding-left: .75rem;
+      border: 1px solid var(--control);
+      border-radius: .625rem;
+      color: var(--muted);
+      font-weight: 650;
+    }
+    .money-field:focus-within { outline: 3px solid var(--action); outline-offset: 3px; }
+    .money-field .field { padding-left: 0; border: 0; outline: 0; font-size: 1.75rem; font-weight: 730; }
+    .money-field:has([aria-invalid="true"]), .field[aria-invalid="true"] { border-color: var(--error); }
+    .hint { color: var(--muted); margin-top: .5rem; }
+    .error { margin-top: .5rem; color: var(--error); font-weight: 650; }
+    .readout { margin-top: 1rem; padding: .875rem 1rem; border-radius: .625rem; background: var(--mint); }
+    .readout strong { display: block; margin-bottom: .125rem; }
+    .readout p { min-height: 1.5em; }
+    .actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.25rem; }
+    .button {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      gap: .625rem;
+      min-height: 3rem;
+      max-width: 100%;
+      padding: .625rem 1.125rem;
+      border: 1px solid transparent;
+      border-radius: .625rem;
+      font-weight: 720;
+      text-align: center;
+    }
+    .primary { background: var(--action); color: var(--paper); }
+    .primary:hover, .primary:active { background: var(--action-hover); }
+    .secondary { border-color: var(--control); background: var(--paper); color: var(--action); }
+    .secondary:hover, .secondary:active { background: var(--mint); }
+    .transfer { border-top: 1px solid var(--rule); }
+    .transfer > div {
+      display: grid;
+      grid-template-columns: minmax(5rem, 28%) minmax(0, 1fr);
+      gap: .75rem;
+      padding: .75rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .transfer dt { color: var(--muted); }
+    .transfer dd { overflow-wrap: anywhere; }
+    .transfer dd strong { display: block; font-size: 1.25rem; line-height: 1.3; }
+    .transfer .total { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+    .transfer dd span { display: block; color: var(--muted); }
+    .message { margin-top: 1rem; padding: .75rem .875rem; border-radius: .625rem; background: var(--mint); }
+    .message p { margin-top: .25rem; }
+    .mismatch { border-left: .25rem solid var(--error); background: var(--error-bg); }
+    .mismatch strong { color: var(--error); }
+    .seal {
+      display: grid;
+      place-items: center;
+      width: 3rem;
+      height: 3rem;
+      margin-bottom: .75rem;
+      border: 1px solid var(--action);
+      border-radius: 50%;
+      background: var(--lime);
+      color: var(--action);
+    }
+    .foot { margin-top: 1.25rem; color: var(--muted); font-size: .875rem; }
+
+    @media (max-width: 49rem) {
+      .wrap { width: calc(100% - 2rem); }
+      .top-row { min-height: 3.75rem; }
+      main { padding-top: 1.125rem; }
+      .desk { grid-template-columns: minmax(0, 1fr); grid-template-areas: "practice" "bank"; gap: .75rem; margin-top: 1rem; }
+      .exercise { padding: 1rem; }
+      .exercise-person { margin-top: .375rem; font-size: 1.125rem; }
+      .exercise-key { margin-top: .625rem; padding-top: .5rem; }
+      .exercise-key span { display: inline; margin-right: .25rem; }
+      .balance, .progress { padding: .625rem 1rem; }
+    }
+    @media (max-width: 30rem) {
+      .progress { grid-template-columns: repeat(3, auto); justify-content: space-between; padding-inline: .75rem; }
+      .progress li { gap: .25rem; }
+      .screen .lead { margin-bottom: .875rem; }
+      .screen .actions { margin-top: 1rem; }
+      .contact { padding-block: .375rem; }
+      .contact strong { line-height: 1.25; }
+      .contact small { line-height: 1.4; }
+      .actions .primary { flex: 1 1 100%; }
+      .actions .secondary { flex: 1 1 auto; }
+      .transfer > div { grid-template-columns: 1fr; gap: .125rem; }
+    }
+    @media (max-width: 23rem) {
+      .top-row { column-gap: .5rem; }
+      .brand { gap: .5rem; font-size: 1rem; }
+      .brand svg { width: 1.875rem; height: 1.875rem; }
+      .progress { display: flex; flex-wrap: wrap; justify-content: space-between; }
+    }
+  </style>
+</head>
+<body>
+  <svg class="sr-only" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="arrow" viewBox="0 0 24 24">
+      <path d="M4 12h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+  </svg>
+  <header class="top">
+    <div class="wrap top-row">
+      <span class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#192e27"/>
+          <path d="M10 13h14m-4-4 4 4-4 4m6 6H12m4-4-4 4 4 4" fill="none" stroke="#def2a1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        Banco Ensaio
+      </span>
+      <span class="badge"><span aria-hidden="true"></span> Banco fictício</span>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="intro">
+      <h1>Pix de treino</h1>
+      <p>Pratique com dinheiro fictício.</p>
+    </div>
+    <noscript><p class="message">Para praticar, abra este arquivo em um navegador com JavaScript ativado.</p></noscript>
+    <template id="contact-template">
+      <label class="contact">
+        <span class="avatar" aria-hidden="true"></span>
+        <span><strong></strong><small></small></span>
+        <input type="radio" name="person">
+      </label>
+    </template>
+
+    <div id="app" class="desk" hidden>
+      <aside class="practice" aria-labelledby="exercise-title">
+        <div class="exercise">
+          <svg class="motif" viewBox="0 0 144 96" fill="none" aria-hidden="true">
+            <path d="M66-18h66a24 24 0 0 1 24 24v62H90A24 24 0 0 1 66 44zM94-10h38a16 16 0 0 1 16 16v46h-38a16 16 0 0 1-16-16zM116 3h14a8 8 0 0 1 8 8v25h-14a8 8 0 0 1-8-8z" stroke="#def2a1" stroke-opacity=".34" stroke-width="1.4"/>
+            <path d="M85 77h21m-7-7 7 7-7 7" stroke="#def2a1" stroke-opacity=".56" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <h2 id="exercise-title"></h2>
+          <p>
+            <span id="exercise-person" class="exercise-person"></span>
+            <strong id="exercise-value" class="exercise-value"></strong>
+          </p>
+          <p id="exercise-words" class="exercise-words"></p>
+          <p class="exercise-key"><span>Chave de treino:</span> <strong id="exercise-key"></strong></p>
+        </div>
+        <p class="balance">Saldo de treino <strong id="balance"></strong></p>
+      </aside>
+
+      <div class="bank">
+        <ol id="progress" class="progress" aria-label="Etapas do Pix" role="list">
+          <li aria-current="step" data-step="recipient"><span>1</span> Pessoa</li>
+          <li data-step="amount"><span>2</span> Valor</li>
+          <li data-step="review"><span>3</span> Conferir</li>
+        </ol>
+
+        <section id="recipient" class="screen" aria-labelledby="recipient-title">
+          <h2 id="recipient-title" tabindex="-1">Quem vai receber?</h2>
+          <p class="lead">Escolha o nome que está no pedido.</p>
+          <form id="recipient-form" novalidate>
+            <fieldset id="contacts" aria-describedby="contact-error">
+              <legend class="sr-only">Pessoas disponíveis</legend>
+            </fieldset>
+            <p id="contact-error" class="error" role="alert" hidden></p>
+          </form>
+          <div class="actions">
+            <button class="button primary" form="recipient-form" type="submit">
+              Continuar para o valor <svg width="19" height="19" aria-hidden="true"><use href="#arrow"/></svg>
+            </button>
+          </div>
+          <details id="key-panel" class="key-panel">
+            <summary>Prefiro digitar a chave</summary>
+            <form id="key-form" class="key-form" novalidate>
+              <label class="label" for="key">Chave Pix de treino</label>
+              <input class="field" id="key" type="text" inputmode="email" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="key-hint key-error">
+              <p id="key-hint" class="hint">Use apenas a chave que aparece no pedido de treino.</p>
+              <p id="key-error" class="error" role="alert" hidden></p>
+              <button class="button secondary" type="submit">Usar esta chave</button>
+            </form>
+          </details>
+        </section>
+
+        <section id="amount" class="screen" aria-labelledby="amount-title" hidden>
+          <h2 id="amount-title" tabindex="-1">Quanto você vai enviar?</h2>
+          <p class="lead">Confira o pedido de treino e digite o valor.</p>
+          <form id="amount-form" novalidate>
+            <label class="label" for="money">Valor em reais</label>
+            <div class="money-field">
+              <span aria-hidden="true">R$</span>
+              <input class="field" id="money" type="text" inputmode="decimal" autocomplete="off" aria-describedby="money-hint money-error">
+            </div>
+            <p id="money-hint" class="hint">Use vírgula para separar reais e centavos. Exemplo: 5,25.</p>
+            <p id="money-error" class="error" role="alert" hidden></p>
+            <div class="readout">
+              <strong>Valor por extenso</strong>
+              <p id="money-words" aria-live="polite">O valor aparece aqui enquanto você digita.</p>
+            </div>
+            <div class="actions">
+              <button class="button primary" type="submit">
+                Revisar Pix <svg width="19" height="19" aria-hidden="true"><use href="#arrow"/></svg>
+              </button>
+              <button class="button secondary" type="button" data-back="recipient">Voltar</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="review" class="screen" aria-labelledby="review-title" hidden>
+          <h2 id="review-title" tabindex="-1">Confira antes de enviar</h2>
+          <p class="lead">O nome e o valor são os mesmos do pedido de treino?</p>
+          <dl class="transfer">
+            <div><dt>Quem recebe</dt><dd><strong id="review-person"></strong><span id="review-key"></span></dd></div>
+            <div><dt>Valor do Pix</dt><dd><strong class="total" id="review-value"></strong><span id="review-words"></span></dd></div>
+          </dl>
+          <div class="message mismatch" id="mismatch" hidden>
+            <strong>Pare e confira</strong>
+            <p id="mismatch-text"></p>
+          </div>
+          <div class="actions">
+            <button class="button primary" id="confirm" type="button">Confirmar Pix de treino</button>
+            <button class="button primary" id="fix" type="button" hidden>Corrigir Pix</button>
+            <button class="button secondary" type="button" data-back="amount">Voltar</button>
+          </div>
+        </section>
+
+        <section id="done" class="screen" aria-labelledby="done-title" hidden>
+          <span class="seal" aria-hidden="true">
+            <svg width="25" height="25" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h2 id="done-title" tabindex="-1">Pix de treino concluído!</h2>
+          <p class="lead">Você conferiu os dados antes de enviar. Nenhum dinheiro real saiu da sua conta.</p>
+          <dl class="transfer">
+            <div><dt>Quem recebeu</dt><dd><strong id="done-person"></strong></dd></div>
+            <div><dt>Valor simulado</dt><dd><strong class="total" id="done-value"></strong><span id="done-words"></span></dd></div>
+          </dl>
+          <div class="message">
+            <strong>Para levar para a vida real</strong>
+            <p>Se o nome ou o valor estiver diferente, pare. Confirme os dados com a pessoa por um contato que você já conhece.</p>
+          </div>
+          <div class="actions">
+            <button class="button primary" id="next" type="button">Fazer outro treino <svg width="19" height="19" aria-hidden="true"><use href="#arrow"/></svg></button>
+          </div>
+        </section>
+      </div>
+    </div>
+    <footer class="foot">Ambiente de treino. Todos os nomes, chaves e valores são fictícios.</footer>
+  </main>
+  <script>
+    "use strict";
+    const byId = (id) => document.getElementById(id);
+    const currency = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+    const formatMoney = (cents) => currency.format(cents / 100);
+    const startingBalance = 10000;
+    let balance = startingBalance;
+    let exerciseIndex = 0;
+    let activeStep = "recipient";
+    const screens = ["recipient", "amount", "review", "done"];
+    const people = [
+      { name: "Clara Lima", initials: "CL", key: "clara@treino.test" },
+      { name: "Caio Lima", initials: "CL", key: "caio@treino.test" },
+      { name: "Rafa Souza", initials: "RS", key: "rafa@treino.test" },
+    ];
+    const exercises = [
+      { person: 0, cents: 1250 },
+      { person: 2, cents: 800 },
+      { person: 1, cents: 2015 },
+    ];
+    const moneyInput = byId("money");
+    const keyInput = byId("key");
+    let selectedPerson;
+    let amount;
+    let correctionStep = "amount";
+
+    function parseMoney(value) {
+      const match = /^([0-9]{1,9})(?:[,.]([0-9]{1,2}))?$/.exec(value.trim());
+      if (!match) {
+        return undefined;
+      }
+      const [, reais, cents = ""] = match;
+      return Number(reais) * 100 + Number(cents.padEnd(2, "0"));
+    }
+
+    function integerWords(value) {
+      const short = {
+        0: "zero", 5: "cinco", 10: "dez", 15: "quinze",
+        1: "um", 6: "seis", 11: "onze", 16: "dezesseis",
+        2: "dois", 7: "sete", 12: "doze", 17: "dezessete",
+        3: "três", 8: "oito", 13: "treze", 18: "dezoito",
+        4: "quatro", 9: "nove", 14: "quatorze", 19: "dezenove",
+        20: "vinte", 40: "quarenta", 60: "sessenta", 80: "oitenta",
+        30: "trinta", 50: "cinquenta", 70: "setenta", 90: "noventa",
+        100: "cem",
+      };
+      if (short[value]) {
+        return short[value];
+      }
+      const rest = value % 10;
+      return `${short[value - rest]} e ${short[rest]}`;
+    }
+
+    function moneyWords(cents) {
+      const reais = Math.floor(cents / 100);
+      const change = cents % 100;
+      const parts = [];
+      if (reais || !change) {
+        parts.push(`${integerWords(reais)} ${reais === 1 ? "real" : "reais"}`);
+      }
+      if (change) {
+        parts.push(`${integerWords(change)} ${change === 1 ? "centavo" : "centavos"}`);
+      }
+      return parts.join(" e ");
+    }
+
+    function showStep(step, focus = true) {
+      activeStep = step;
+      for (const id of screens) {
+        byId(id).hidden = id !== step;
+      }
+      byId("progress").hidden = step === "done";
+      for (const item of byId("progress").children) {
+        if (item.dataset.step === step) {
+          item.setAttribute("aria-current", "step");
+        } else {
+          item.removeAttribute("aria-current");
+        }
+      }
+      if (focus) {
+        const title = byId(`${step}-title`);
+        title.focus({ preventScroll: true });
+        const top = title.getBoundingClientRect().top;
+        if (top < 0 || top > window.innerHeight * 0.55) {
+          title.scrollIntoView({ block: "center" });
+        }
+      }
+    }
+
+    function showError(id, message, field) {
+      const error = byId(id);
+      error.textContent = message;
+      error.hidden = !message;
+      if (field) {
+        if (message) {
+          field.setAttribute("aria-invalid", "true");
+          field.focus();
+        } else {
+          field.removeAttribute("aria-invalid");
+        }
+      }
+    }
+
+    const radios = people.map((person, index) => {
+      const row = byId("contact-template").content.firstElementChild.cloneNode(true);
+      row.querySelector(".avatar").textContent = person.initials;
+      const name = row.querySelector("strong");
+      const key = row.querySelector("small");
+      name.id = `person-name-${index}`;
+      key.id = `person-key-${index}`;
+      name.textContent = person.name;
+      key.textContent = person.key;
+      const radio = row.querySelector("input");
+      radio.value = String(index);
+      radio.setAttribute("aria-labelledby", name.id);
+      radio.setAttribute("aria-describedby", `${key.id} contact-error`);
+      byId("contacts").append(row);
+      return radio;
+    });
+
+    function startRound(focus) {
+      const exercise = exercises[exerciseIndex];
+      const person = people[exercise.person];
+      balance = startingBalance;
+      selectedPerson = undefined;
+      amount = undefined;
+      byId("recipient-form").reset();
+      byId("key-form").reset();
+      byId("amount-form").reset();
+      byId("key-panel").open = false;
+      showError("contact-error", "");
+      showError("key-error", "", keyInput);
+      showError("money-error", "", moneyInput);
+      updateReadout();
+      byId("exercise-title").textContent = `Pedido de treino ${exerciseIndex + 1} de ${exercises.length}`;
+      byId("exercise-person").textContent = person.name;
+      byId("exercise-key").textContent = person.key;
+      byId("exercise-value").textContent = formatMoney(exercise.cents);
+      byId("exercise-words").textContent = moneyWords(exercise.cents);
+      byId("balance").textContent = formatMoney(balance);
+      showStep("recipient", focus);
+    }
+
+    function updateReadout() {
+      const cents = parseMoney(moneyInput.value);
+      const readout = byId("money-words");
+      if (cents === undefined) {
+        readout.textContent = "O valor aparece aqui enquanto você digita.";
+      } else if (cents > startingBalance) {
+        readout.textContent = "Esse valor passa do saldo de treino.";
+      } else {
+        readout.textContent = moneyWords(cents);
+      }
+    }
+
+    function choosePerson(index) {
+      radios[index].checked = true;
+      selectedPerson = index;
+      showError("contact-error", "");
+      showStep("amount");
+    }
+
+    byId("recipient-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const index = radios.findIndex((radio) => radio.checked);
+      if (index === -1) {
+        showError("contact-error", "Escolha uma pessoa para continuar.");
+        radios[0].focus();
+        return;
+      }
+      choosePerson(index);
+    });
+
+    byId("contacts").addEventListener("change", () => showError("contact-error", ""));
+    keyInput.addEventListener("input", () => showError("key-error", "", keyInput));
+    byId("key-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const key = keyInput.value.trim().toLowerCase();
+      const index = people.findIndex((person) => person.key === key);
+      if (index === -1) {
+        showError("key-error", "Chave não encontrada. Confira a chave que aparece no pedido de treino.", keyInput);
+        return;
+      }
+      byId("key-panel").open = false;
+      choosePerson(index);
+    });
+
+    moneyInput.addEventListener("input", () => {
+      showError("money-error", "", moneyInput);
+      updateReadout();
+    });
+    byId("amount-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const cents = parseMoney(moneyInput.value);
+      if (cents === undefined || cents === 0) {
+        showError("money-error", "Digite um valor maior que zero. Se tiver centavos, use até dois números depois da vírgula.", moneyInput);
+        return;
+      }
+      if (cents > balance) {
+        showError("money-error", `O saldo de treino é ${formatMoney(balance)}. Digite um valor menor ou igual ao saldo.`, moneyInput);
+        return;
+      }
+      amount = cents;
+      prepareReview();
+      showStep("review");
+    });
+
+    function prepareReview() {
+      const exercise = exercises[exerciseIndex];
+      const person = people[selectedPerson];
+      const wrongPerson = selectedPerson !== exercise.person;
+      const wrongAmount = amount !== exercise.cents;
+      byId("review-person").textContent = person.name;
+      byId("review-key").textContent = person.key;
+      byId("review-value").textContent = formatMoney(amount);
+      byId("review-words").textContent = moneyWords(amount);
+
+      let message = "";
+      correctionStep = "amount";
+      if (wrongPerson && wrongAmount) {
+        message = "O nome e o valor estão diferentes do pedido de treino.";
+      } else if (wrongPerson) {
+        message = "O nome de quem vai receber está diferente do pedido de treino.";
+      } else if (wrongAmount) {
+        message = "O valor digitado está diferente do pedido de treino.";
+      }
+      if (wrongPerson) {
+        correctionStep = "recipient";
+      }
+      byId("mismatch-text").textContent = message;
+      byId("mismatch").hidden = !message;
+      byId("fix").hidden = !message;
+      byId("confirm").hidden = Boolean(message);
+    }
+
+    for (const button of document.querySelectorAll("[data-back]")) {
+      button.addEventListener("click", () => showStep(button.dataset.back));
+    }
+    byId("fix").addEventListener("click", () => showStep(correctionStep));
+
+    byId("confirm").addEventListener("click", () => {
+      const exercise = exercises[exerciseIndex];
+      if (activeStep !== "review" || selectedPerson !== exercise.person || amount !== exercise.cents || amount > balance) {
+        return;
+      }
+      balance -= amount;
+      byId("balance").textContent = formatMoney(balance);
+      byId("done-person").textContent = people[selectedPerson].name;
+      byId("done-value").textContent = formatMoney(amount);
+      byId("done-words").textContent = moneyWords(amount);
+      showStep("done");
+    });
+
+    byId("next").addEventListener("click", () => {
+      exerciseIndex = (exerciseIndex + 1) % exercises.length;
+      startRound(true);
+    });
+
+    startRound(false);
+    byId("app").hidden = false;
+  </script>
+</body>
+</html>
